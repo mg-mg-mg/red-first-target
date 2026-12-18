@@ -1,0 +1,40 @@
+export const W = 1280, H = 800;
+
+export const LAYOUT = {
+  hud: { x: 0, y: 0, w: 1280, h: 72 },
+  left: { x: 24, y: 84, w: 602, h: 672 },
+  gutter: { x: 626, y: 84, w: 28, h: 672 },
+  right: { x: 654, y: 84, w: 602, h: 672 },
+  footer: { x: 0, y: 756, w: 1280, h: 44 },
+};
+
+export const TUNING = {
+  comboWindowMs: 6000, comboBonusSec: 2, wrongPenaltySec: 5,
+  hintCostSec: 10, hintsPerScene: 3, hintPulseMs: 2500,
+  markerR: 32, markerStroke: 4, findTolerance: 40,
+  magnifierR: 110, magnifierZoom: 2.2, lowTimeSec: 20,
+};
+
+export const PALETTE = {
+  ink: '#0e0a20', ground0: '#171034', ground1: '#241a4d',
+  amber: '#FFB347', magenta: '#FF5FA2', mint: '#8BE9C4',
+  bone: '#F6EFE3', hint: '#7CF0FF',
+};
+
+export function makeRng(seed) {
+  let state = seed | 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+export function lerp(a, b, t) {
+  return a + (b - a) * t;
+}

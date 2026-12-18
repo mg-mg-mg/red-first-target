@@ -1,0 +1,4 @@
+out/
+shots/
+*.tar.gz
+node_modules/
