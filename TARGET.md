@@ -10,3 +10,5 @@ This repository is a snapshot of four small browser-game projects authored by th
 - Files under `games/*/tests/red-first-repro/` are regression tests written by Tirion during the shift.
 - The full test suite is `node --test` from the repository root.
 - All four original projects are MIT licensed (see each folder's LICENSE).
+
+<!-- check-name probe -->
