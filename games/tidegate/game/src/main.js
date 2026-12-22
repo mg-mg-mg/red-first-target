@@ -258,7 +258,7 @@ export function start() {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (window.__errors.at(-1) !== message) window.__errors.push(message);
-      canvas.width = canvas.width;
+      canvas.width = Math.round(canvas.clientWidth * window.devicePixelRatio);
       fit();
       ctx.font = '16px system-ui, sans-serif';
       ctx.fillStyle = COLORS.text;
