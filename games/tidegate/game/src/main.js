@@ -220,9 +220,21 @@ export function start() {
     announce();
   }
 
+  // The canvas is stretched across its container, so when the element has no
+  // layout box of its own the size that matters is the container's.
+  function measured(own, container) {
+    return Number.parseInt(own, 10) || Number.parseInt(container, 10) || 0;
+  }
+
+  function layoutWidth() {
+    const parent = canvas.parentElement;
+    return measured(canvas.clientWidth, parent && parent.clientWidth);
+  }
+
   function fit() {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    const parent = canvas.parentElement;
+    const width = layoutWidth();
+    const height = measured(canvas.clientHeight, parent && parent.clientHeight);
     const dpr = window.devicePixelRatio;
     const scale = Math.min(width / STAGE.width, height / STAGE.height);
     const left = (width - STAGE.width * scale) / 2;
@@ -258,7 +270,8 @@ export function start() {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (window.__errors.at(-1) !== message) window.__errors.push(message);
-      canvas.width = canvas.width;
+      const width = layoutWidth();
+      if (width > 0) canvas.width = width;
       fit();
       ctx.font = '16px system-ui, sans-serif';
       ctx.fillStyle = COLORS.text;
