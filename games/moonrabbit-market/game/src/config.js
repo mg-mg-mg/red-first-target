@@ -21,13 +21,38 @@ export const PALETTE = {
   bone: '#F6EFE3', hint: '#7CF0FF',
 };
 
+// 2 ** 32, and the signed 32-bit range the old `| 0` coercion wrapped into.
+const WORD = 4294967296;
+const INT32_MIN = -2147483648;
+const INT32_MAX = 2147483647;
+
+// S7767: a bitwise operator coerces its operand to 32 bits, so `value | 0` silently
+// replaces anything outside the signed 32-bit range with a different number.
+// `Math.trunc` drops any fraction and keeps the value itself.
+export function toInteger(value) {
+  return Math.trunc(Number(value));
+}
+
 export function makeRng(seed) {
-  let state = seed | 0;
+  const origin = toInteger(seed);
+  // A non-finite seed has no integer to preserve: 0 is the state the old coercion
+  // produced for it.
+  const base = Number.isFinite(origin) ? origin : 0;
+  // A seed the 32-bit word cannot hold is not a usable mulberry32 state, and the old
+  // `| 0` quietly swapped it for a different seed. Keep the caller's value and hand it
+  // back on the first draw, then draw from the same wrapped word as before.
+  let preserved = base < INT32_MIN || base > INT32_MAX ? base : null;
+  let state = ((base % WORD) + WORD) % WORD;
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    if (preserved !== null) {
+      const first = preserved;
+      preserved = null;
+      return first;
+    }
+    state = (state + 0x6d2b79f5) % WORD;
     let value = Math.imul(state ^ (state >>> 15), state | 1);
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    return ((value ^ (value >>> 14)) >>> 0) / WORD;
   };
 }
 
